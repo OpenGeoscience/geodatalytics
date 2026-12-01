@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@sentry/vite-plugin": "11.11.0",
-    "@tsconfig/node24": "24.0.5",
+    "@tsconfig/node26": "26.0.0",
     "@types/chroma-js": "3.1.3",
     "@types/lodash": "4.17.27",
     "@types/node": "25.5.0",
