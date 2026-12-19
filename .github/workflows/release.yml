@@ -35,7 +35,7 @@ jobs:
           lfs: true
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.15.3'
       - run: pip install mkdocs
       - name: Deploy to GitHub Pages
         run: mkdocs gh-deploy
