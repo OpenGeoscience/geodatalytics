@@ -32,11 +32,20 @@ const login = () => {
         <v-btn
           variant="text"
           color="primary"
+          prepend-icon="mdi-text-box"
+          target="_blank"
+          href="https://opengeoscience.github.io/geodatalytics"
+        >
+          Documentation
+        </v-btn>
+        <v-btn
+          variant="text"
+          color="primary"
           prepend-icon="mdi-github"
           target="_blank"
           href="https://github.com/OpenGeoscience/geodatalytics"
         >
-          View on Github
+          Github
         </v-btn>
         <v-btn
           variant="text"
