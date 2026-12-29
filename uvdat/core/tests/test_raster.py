@@ -30,7 +30,10 @@ def test_create_raster_data(
     with SAMPLE_COG.open("rb") as f:
         key = default_storage.save("sample_cog.tif", File(file=f, name="sample_cog.tif"))
     with default_storage.open(key) as stored:
-        s3ff_value = s3ff_field_value_factory(stored)
+        s3ff_value = s3ff_field_value_factory(
+            stored,
+            RasterData._meta.get_field("cloud_optimized_geotiff"),
+        )
 
     expected = {
         "dataset": dataset.id,

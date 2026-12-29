@@ -30,7 +30,7 @@ def test_create_vector_data(
     with SAMPLE_GEOJSON.open("rb") as f:
         key = default_storage.save("sample_geo.json", File(file=f, name="sample_geo.json"))
     with default_storage.open(key) as stored:
-        s3ff_value = s3ff_field_value_factory(stored)
+        s3ff_value = s3ff_field_value_factory(stored, VectorData._meta.get_field("geojson_data"))
 
     expected = {
         "dataset": dataset.id,
