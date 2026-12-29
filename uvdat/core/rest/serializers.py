@@ -309,6 +309,12 @@ class RasterDataSerializer(serializers.ModelSerializer):
             return obj.cloud_optimized_geotiff.size
         return -1
 
+    # make sure metadata is either None or a dictionary
+    def validate_metadata(self, value):
+        if value is not None and not isinstance(value, dict):
+            raise serializers.ValidationError("Must be a dictionary.")
+        return value
+
     class Meta:
         model = RasterData
         fields = "__all__"

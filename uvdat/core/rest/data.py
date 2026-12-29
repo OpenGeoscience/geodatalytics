@@ -3,12 +3,15 @@ from __future__ import annotations
 import json
 
 from django.contrib.gis.db.models import Extent
-from django.db import connection
+from django.db import connection, transaction
 from django.http import HttpResponse
+from django_large_image import utilities
 from django_large_image.rest import LargeImageVSIFileDetailMixin
+import large_image
 import numpy as np
 from rest_framework import mixins
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
@@ -91,6 +94,29 @@ class RasterDataViewSet(
     FILE_FIELD_NAME = "cloud_optimized_geotiff"
     # Prefer /vsis3/bucket/key over presigned HTTP URLs for GDAL VSI access.
     USE_PRESIGNED_URLS = False
+
+    # when creating a new raster get its metadata via `large_image`
+    @transaction.atomic  # avoid partial save of raster data in database
+    def perform_create(self, serializer):
+        raster = serializer.save()
+        # skip metadata if there's no file
+        if not raster.cloud_optimized_geotiff:
+            return
+        # get a local copy of the file
+        # this requires the raster to be saved first
+        path = utilities.field_file_to_local_path(raster.cloud_optimized_geotiff)
+        # get file metadata by reading it with `large_image`
+        metadata = raster.metadata or {}
+        try:
+            source = large_image.open(path)
+        except large_image.exceptions.TileSourceError as error:
+            raise ValidationError({"cloud_optimized_geotiff": "Not a raster file"}) from error
+        metadata.update(source.getMetadata())
+
+        raster.metadata = metadata
+
+        # save the raster again, now with the metadata
+        raster.save()
 
     @action(detail=True, methods=["get"])
     def pixel(self, request, **kwargs):
