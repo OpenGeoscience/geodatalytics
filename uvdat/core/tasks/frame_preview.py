@@ -13,6 +13,7 @@ from django_large_image import tilesource, utilities
 from PIL import Image
 
 from uvdat.core.frame_previews.fingerprint import params_fingerprint
+from uvdat.core.frame_previews.preview_regeneration import invalidate_and_enqueue_layer_previews
 from uvdat.core.frame_previews.raster_style import (
     raster_source_filter_kwargs,
     resolve_preview_style_json,
@@ -415,6 +416,13 @@ def generate_frame_previews(  # noqa: PLR0913, PLR0917
         ctx,
         _PreviewGenerationStats(ready_count, failed_count),
     )
+
+    # check for more frames that were added while task was running
+    missed_frames = layer.frames.filter(raster__isnull=False).exclude(
+        previews__style_fingerprint=fingerprint
+    )
+    if missed_frames.exists():
+        invalidate_and_enqueue_layer_previews(layer, query, layer_style=layer_style)
 
     logger.info(
         "Multiframe raster previews for layer=%r: %d ready, %d failed in %.2fs",

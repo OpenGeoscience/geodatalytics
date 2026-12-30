@@ -831,3 +831,42 @@ def test_flood_simulation_enqueues_style_previews_after_params():
     source = inspect.getsource(flood_mod.flood_simulation)
     assert "invalidate_and_enqueue_previews(style, run_mode=TaskRunMode.SYNC)" in source
     assert "raster_style_params" in source
+
+
+# new frame previews can get missed if added while a task is running
+@pytest.mark.django_db
+def test_frame_added_while_task_in_flight_gets_preview(layer, layer_frame_factory, mocker):
+    layer_frame_factory(layer=layer, index=0)
+    layer_frame_factory(layer=layer, index=1)
+    mocker.patch(
+        "uvdat.core.tasks.frame_preview.generate_frame_preview_png",
+        return_value=(b"png", 10, 10, None),
+    )
+    delay = _patch_preview_delay(mocker)
+    invalidate_and_enqueue_layer_previews(layer)
+    task_args = delay.call_args.args
+    mocker.stop(delay)
+
+    new_frame = layer_frame_factory(layer=layer, index=2)
+    generate_frame_previews(*task_args)
+
+    preview = RasterFramePreview.objects.get(layer_frame=new_frame)
+    assert preview.status == PreviewStatus.COMPLETE
+
+
+# making sure that we don't start an infinite loop of tasks via broken layer frames
+@pytest.mark.django_db
+def test_failed_frame_does_not_start_another_task(layer, layer_frame_factory, mocker):
+    layer_frame_factory(layer=layer, index=0)
+    layer_frame_factory(layer=layer, index=1)
+    mocker.patch(
+        "uvdat.core.tasks.frame_preview.generate_frame_preview_png",
+        side_effect=ValueError("Bad raster"),
+    )
+    delay = _patch_preview_delay(mocker)
+    invalidate_and_enqueue_layer_previews(layer)
+
+    generate_frame_previews(*delay.call_args.args)
+
+    assert RasterFramePreview.objects.filter(status=PreviewStatus.FAILED).count() == 2
+    delay.assert_called_once()
