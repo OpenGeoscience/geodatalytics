@@ -268,6 +268,11 @@ filterwarnings = [
   # we're pinned to large-image 1.35.4 and it doesn't close this file
   # (this gets fixed in 1.35.7)
   'ignore:unclosed file .*/sys/fs/cgroup/memory\.max:ResourceWarning',
+
+  # for when large-image tries to open files as a SQLite database
+  # (because it might be Zarr data)
+  # and doesn't close the connection when it fails
+  'ignore:unclosed database in <sqlite3\.Connection:ResourceWarning',
 ]
 
 [tool.semantic_release]
