@@ -7,7 +7,10 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 
-from uvdat.core.frame_previews.preview_regeneration import invalidate_and_enqueue_previews
+from uvdat.core.frame_previews.preview_regeneration import (
+    invalidate_and_enqueue_layer_previews,
+    invalidate_and_enqueue_previews,
+)
 from uvdat.core.models import Layer, LayerFrame, LayerStyle, Project
 from uvdat.core.rest.querysets import layer_queryset_with_previews
 from uvdat.core.rest.serializers import (
@@ -34,6 +37,14 @@ class LayerViewSet(ReadOnlyModelViewSet):
 class LayerFrameViewSet(ReadOnlyModelViewSet, mixins.CreateModelMixin):
     queryset = LayerFrame.objects.all()
     serializer_class = LayerFrameSerializer
+
+    # invalidate on create so new frames trigger previews
+    def perform_create(self, serializer):
+        frame = serializer.save()
+        invalidate_and_enqueue_layer_previews(frame.layer)
+        # apply layer styles
+        for style in frame.layer.styles.all():
+            invalidate_and_enqueue_previews(style)
 
 
 class LayerStyleViewSet(ModelViewSet):
