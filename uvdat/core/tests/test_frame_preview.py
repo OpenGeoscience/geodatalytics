@@ -831,3 +831,31 @@ def test_flood_simulation_enqueues_style_previews_after_params():
     source = inspect.getsource(flood_mod.flood_simulation)
     assert "invalidate_and_enqueue_previews(style, run_mode=TaskRunMode.SYNC)" in source
     assert "raster_style_params" in source
+
+
+@pytest.mark.django_db
+def test_api_generate_previews(
+    authenticated_api_client,
+    layer_style_factory,
+    layer_frame_factory,
+    project,
+    user,
+    mocker,
+):
+    delay = _patch_preview_delay(mocker)
+    layer_style = layer_style_factory(is_default=True)
+    layer = layer_style.layer
+    project.set_collaborators([user])
+    project.datasets.set([layer.dataset])
+
+    # Must have at least 2 frames
+    layer_frame_factory(layer=layer, index=0)
+    layer_frame_factory(layer=layer, index=1)
+
+    resp = authenticated_api_client.post(f"/api/v1/layers/{layer.id}/generate_previews/")
+    assert resp.status_code == 200
+    assert len(resp.json()) == 2
+
+    delay.assert_called_once()
+    previews = RasterFramePreview.objects.filter(layer_frame__layer=layer.id)
+    assert previews.count() == 2
