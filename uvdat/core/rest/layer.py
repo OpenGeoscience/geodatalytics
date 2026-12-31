@@ -17,6 +17,7 @@ from uvdat.core.rest.serializers import (
     LayerFrameSerializer,
     LayerSerializer,
     LayerStyleWithPreviewsSerializer,
+    TaskResultSerializer,
 )
 
 
@@ -36,10 +37,9 @@ class LayerViewSet(ReadOnlyModelViewSet):
     @action(detail=True, methods=["post"])
     def generate_previews(self, request, **kwargs):
         layer = self.get_object()
-        invalidate_and_enqueue_layer_previews(layer)
-        for style in layer.styles.all():
-            invalidate_and_enqueue_previews(style)
-        return Response(status=200)
+        results = [invalidate_and_enqueue_layer_previews(layer)]
+        results.extend(invalidate_and_enqueue_previews(style) for style in layer.styles.all())
+        return Response([TaskResultSerializer(r).data for r in results], status=200)
 
 
 class LayerFrameViewSet(ReadOnlyModelViewSet, mixins.CreateModelMixin):

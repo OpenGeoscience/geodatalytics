@@ -854,6 +854,7 @@ def test_api_generate_previews(
 
     resp = authenticated_api_client.post(f"/api/v1/layers/{layer.id}/generate_previews/")
     assert resp.status_code == 200
+    assert len(resp.json()) == 2
 
     delay.assert_called_once()
     previews = RasterFramePreview.objects.filter(layer_frame__layer=layer.id)
