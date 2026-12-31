@@ -143,10 +143,6 @@ def create_frame(session, api_root, layer, raster, item, index):  # noqa: PLR091
 
 def generate_previews(session, api_root, layer):
     response = session.post(f"{api_root}/layers/{layer['id']}/generate_previews/", timeout=60)
-    # in case the endpoint isn't there yet
-    if response.status_code == 404:
-        click.echo("  Skipped preview generation because the endpoint returned 404")
-        return
     response.raise_for_status()
     click.echo("  Requested frame previews")
 
