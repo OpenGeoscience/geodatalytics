@@ -141,6 +141,16 @@ def create_frame(session, api_root, layer, raster, item, index):  # noqa: PLR091
     response.raise_for_status()
 
 
+def generate_previews(session, api_root, layer):
+    response = session.post(f"{api_root}/layers/{layer['id']}/generate_previews/", timeout=60)
+    # in case the endpoint isn't there yet
+    if response.status_code == 404:
+        click.echo("  Skipped preview generation because the endpoint returned 404")
+        return
+    response.raise_for_status()
+    click.echo("  Requested frame previews")
+
+
 def get_datasets(session, api_root):
     """Get every dataset."""
     datasets = []
@@ -190,6 +200,9 @@ def update_dataset(session, api_root, uploader, dataset):
         raster = create_raster(session, api_root, dataset, path, uploaded_file)
         create_frame(session, api_root, layer, raster, missing[date], index)
         click.echo(f"  Added frame {index}: {date}")
+
+    # render previews after all the frames have been added
+    generate_previews(session, api_root, layer)
 
 
 @click.command()
