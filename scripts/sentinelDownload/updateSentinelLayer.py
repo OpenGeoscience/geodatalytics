@@ -141,6 +141,19 @@ def create_frame(session, api_root, layer, raster, item, index):  # noqa: PLR091
     response.raise_for_status()
 
 
+def get_datasets(session, api_root):
+    """Get every dataset."""
+    datasets = []
+    url = f"{api_root}/datasets/"
+    while url:
+        response = session.get(url, timeout=30)
+        response.raise_for_status()
+        page = response.json()
+        datasets.extend(page["results"])
+        url = page["next"]
+    return datasets
+
+
 def update_dataset(session, api_root, uploader, dataset):
     """Add the missing Sentinel images to the dataset."""
     # get the dataset's layers
@@ -204,10 +217,7 @@ def main(api_root, username, password):
     session.headers["Authorization"] = f"Token {token}"
 
     # GET `/datasets`
-    response = session.get(f"{api_root}/datasets/", timeout=30)
-    response.raise_for_status()
-
-    for dataset in response.json()["results"]:
+    for dataset in get_datasets(session, api_root):
         # filter out datasets that don't have `auto_sentinel`
         metadata = dataset["metadata"] or {}
         if not metadata.get("auto_sentinel"):
