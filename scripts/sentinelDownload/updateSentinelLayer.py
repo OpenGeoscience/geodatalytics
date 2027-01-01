@@ -75,7 +75,7 @@ def find_missing_items(params, existing_dates):
         intersects={"type": "Point", "coordinates": [params["lon"], params["lat"]]},
         datetime=f"{params['start_date']}/{params['end_date']}",
         query={"eo:cloud_cover": {"lte": params["cloud_cover"]}},
-        limit=366,
+        limit=122,
     )
     missing = {}
     for item in search.items():
