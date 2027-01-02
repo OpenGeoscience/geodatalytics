@@ -27,7 +27,7 @@ dependencies = [
   "django-oauth-toolkit==3.4.1",
   "django-resonant-settings[allauth,celery]==0.53.1",
   "django-resonant-utils[allauth,s3_storage]==0.20.0",
-  "django-stubs-ext==6.1.1",
+  "django-stubs-ext==6.1.4",
   "djangorestframework==3.18.1",
   "drf-yasg==1.21.15",
   # Needed for GeoDjango and "large-image[gdal]"
@@ -93,10 +93,10 @@ lint = [
   "ruff==0.17.4",
 ]
 type = [
-  "mypy==2.3.1",
+  "mypy==2.5.0",
   "celery-types==0.26.0",
-  "django-stubs[compatible-mypy]==6.1.1",
-  "djangorestframework-stubs[compatible-mypy]==3.18.1",
+  "django-stubs[compatible-mypy]==6.1.4",
+  "djangorestframework-stubs[compatible-mypy]==3.18.2",
   "pandas-stubs==3.1.0.261029",
   "types-channels==4.3.0.20260518",
 ]
